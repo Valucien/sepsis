@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hat mein Patient:in Sepsis? – Sepsis-Screening-Rechner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #E87722;
+    --orange-light: #FFF3E8;
+    --orange-mid: #F5A660;
+    --orange-dark: #B85A10;
+    --white: #FFFFFF;
+    --gray-50: #F8F8F7;
+    --gray-100: #EFEFEC;
+    --gray-200: #DDDDD8;
+    --gray-400: #9A9A94;
+    --gray-600: #5A5A56;
+    --gray-800: #2A2A28;
+    --text: #1A1A18;
+    --green: #1E7A4A;
+    --green-light: #E8F7EE;
+    --amber: #C47A0A;
+    --amber-light: #FFF8E6;
+    --red: #C42B2B;
+    --red-light: #FDEAEA;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 2px solid var(--orange);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(232,119,34,0.10);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--orange);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .header-icon svg { width: 22px; height: 22px; fill: white; }
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .header-title span { color: var(--orange); }
+  .header-badge {
+    font-size: 11px;
+    background: var(--orange-light);
+    color: var(--orange-dark);
+    border: 1px solid var(--orange-mid);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+
+  .page-intro {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-left: 4px solid var(--orange);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .page-intro-icon {
+    color: var(--orange);
+    font-size: 22px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .page-intro p {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.65;
+  }
+  .page-intro strong { color: var(--text); font-weight: 600; }
+
+  .scores-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .scores-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Score Card */
+  .score-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .score-card-header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-card-header .score-num-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--orange-light);
+    border: 1.5px solid var(--orange-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+  }
+  .score-card-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .score-card-header h2 small {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11.5px;
+    color: var(--gray-400);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .score-body { padding: 16px 20px 20px; }
+
+  /* Parameter Row */
+  .param-group { margin-bottom: 16px; }
+  .param-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .param-label .unit {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--gray-400);
+    font-size: 11px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .btn-option {
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.3;
+    text-align: center;
+    font-weight: 500;
+  }
+  .btn-option:hover {
+    border-color: var(--orange-mid);
+    background: var(--orange-light);
+    color: var(--orange-dark);
+  }
+  .btn-option.selected {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: white;
+    font-weight: 600;
+  }
+  .btn-option .pts {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.75;
+    margin-top: 1px;
+  }
+  .btn-option.selected .pts { opacity: 0.9; }
+
+  /* Result Box */
+  .result-box {
+    margin-top: 18px;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    transition: all 0.3s ease;
+    border: 2px solid var(--gray-200);
+    background: var(--gray-50);
+  }
+  .result-box.low {
+    background: var(--green-light);
+    border-color: var(--green);
+  }
+  .result-box.moderate {
+    background: var(--amber-light);
+    border-color: var(--amber);
+  }
+  .result-box.high {
+    background: var(--red-light);
+    border-color: var(--red);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .result-score-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray-400);
+  }
+  .result-score-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 34px;
+    line-height: 1;
+    color: var(--gray-800);
+    transition: color 0.3s;
+  }
+  .result-box.low .result-score-value { color: var(--green); }
+  .result-box.moderate .result-score-value { color: var(--amber); }
+  .result-box.high .result-score-value { color: var(--red); }
+
+  .result-risk {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    margin-bottom: 4px;
+  }
+  .result-box.low .result-risk { color: var(--green); }
+  .result-box.moderate .result-risk { color: var(--amber); }
+  .result-box.high .result-risk { color: var(--red); }
+
+  .result-action {
+    font-size: 12px;
+    color: var(--gray-600);
+    line-height: 1.5;
+  }
+
+  /* Progress bar */
+  .result-progress {
+    margin-top: 8px;
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .result-progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gray-400);
+    transition: width 0.4s ease, background 0.3s;
+    width: 0%;
+  }
+  .result-box.low .result-progress-fill { background: var(--green); }
+  .result-box.moderate .result-progress-fill { background: var(--amber); }
+  .result-box.high .result-progress-fill { background: var(--red); }
+
+  /* Divider */
+  .param-divider {
+    height: 1px;
+    background: var(--gray-100);
+    margin: 12px 0;
+  }
+
+  /* Red flag tag */
+  .redflag-note {
+    font-size: 11px;
+    color: var(--red);
+    background: var(--red-light);
+    border: 1px solid #F0BABA;
+    border-radius: 5px;
+    padding: 3px 8px;
+    margin-top: 5px;
+    display: none;
+    font-weight: 600;
+  }
+  .redflag-note.visible { display: inline-block; }
+
+  /* Reset */
+  .btn-reset {
+    width: 100%;
+    margin-top: 14px;
+    padding: 9px;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-reset:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: var(--orange-light);
+  }
+
+  /* Info tags */
+  .sirs-info {
+    font-size: 11.5px;
+    background: var(--orange-light);
+    color: var(--orange-dark);
+    border-radius: 5px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    line-height: 1.55;
+    border-left: 3px solid var(--orange);
+  }
+
+  /* Footer */
+  footer {
+    background: var(--white);
+    border-top: 1px solid var(--gray-200);
+    padding: 20px 24px;
+    margin-top: 48px;
+  }
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .footer-disclaimer {
+    font-size: 11.5px;
+    color: var(--gray-400);
+    line-height: 1.6;
+    max-width: 600px;
+  }
+  .footer-disclaimer strong { color: var(--gray-600); }
+  .footer-ref {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  /* Tooltip */
+  .info-tip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    background: var(--gray-200);
+    border-radius: 50%;
+    font-size: 10px;
+    color: var(--gray-600);
+    cursor: default;
+    font-weight: 700;
+    position: relative;
+  }
+  .info-tip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gray-800);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 400;
+    width: 200px;
+    z-index: 200;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+
+  /* Checkbox style for SIRS */
+  .sirs-criterion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sirs-criterion input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--orange);
+    flex-shrink: 0;
+  }
+  .sirs-criterion label {
+    font-size: 13px;
+    color: var(--gray-600);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .sirs-criterion label strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ---- ALGORITHM SECTION ---- */
+  .algo-section {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 28px 32px 24px;
+    margin-bottom: 32px;
+  }
+  .algo-section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .algo-section h3 span {
+    display: inline-block;
+    background: var(--orange);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Diagram */
+  .algo-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* Row layouts */
+  .algo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .algo-box {
+    background: #FFF8EC;
+    border: 1.5px solid #F5C07A;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #7A4A00;
+    text-align: center;
+    line-height: 1.35;
+    min-width: 110px;
+  }
+  .algo-box.blue {
+    background: #EAF2FB;
+    border-color: #7FB3E0;
+    color: #1A4A7A;
+    font-weight: 600;
+    min-width: 90px;
+  }
+  .algo-box.wide {
+    flex: 1;
+    max-width: 340px;
+    background: #FFF8EC;
+    border-color: #F5C07A;
+  }
+  .algo-box.narrow {
+    min-width: 160px;
+  }
+
+  .algo-plus {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--orange);
+    flex-shrink: 0;
+  }
+
+  .algo-arrow {
+    font-size: 22px;
+    color: var(--orange);
+    margin: 4px 0;
+    line-height: 1;
+  }
+
+  .algo-funnel {
+    background: var(--orange);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+    letter-spacing: 0.3px;
+    padding: 12px 32px;
+    border-radius: 6px;
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%);
+    margin: 2px 0;
+  }
+  .algo-funnel.result {
+    background: var(--orange-dark);
+    clip-path: polygon(8% 0, 92% 0, 84% 100%, 16% 100%);
+  }
+
+  .algo-screening-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .algo-screen-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .algo-screen-box {
+    background: #FFF8EC;
+    border: 2px solid var(--orange-mid);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--orange-dark);
+    text-align: center;
+    min-width: 110px;
+  }
+  .algo-screen-threshold {
+    background: #FFF8EC;
+    border: 1.5px solid var(--orange-mid);
+    border-radius: 8px;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--orange-dark);
+  }
+  .algo-screen-arrow {
+    color: var(--orange);
+    font-size: 18px;
+  }
+
+  /* Organ dysfunction reference */
+  .organ-ref {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--gray-100);
+  }
+  .organ-ref h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .organ-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  .organ-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-left: 3px solid var(--orange);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .organ-item .organ-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange-dark);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .organ-item .organ-desc {
+    font-size: 11.5px;
+    color: var(--gray-600);
+    line-height: 1.5;
+  }
+
+  /* Signature */
+  .signature-bar {
+    margin-top: 40px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--gray-200);
+    text-align: right;
+    font-size: 12px;
+    color: var(--gray-400);
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+  .signature-bar strong {
+    color: var(--orange-dark);
+    font-style: normal;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="header-title">Hat mein <span>Patient:in</span> Sepsis?</div>
+      </div>
+    </div>
+    <div class="header-badge">Sepsis-Screening · SSC 2026 / DSG 2025</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="page-intro">
+    <div class="page-intro-icon">⚠️</div>
+    <p>
+      <strong>Screeningempfehlung laut S3-Leitlinie Sepsis 2025 (DSG/DGAI) und SSC 2026:</strong>
+      Kein alleiniger Einsatz des qSOFA. Stattdessen werden kombinierte Instrumente empfohlen –
+      SIRS-Kriterien, NEWS2 und/oder MEWS. Alle drei Scores unten getrennt ausfüllen und gemeinsam interpretieren.
+      Dieser Rechner ersetzt <strong>nicht</strong> die klinische Beurteilung.
+    </p>
+  </div>
+
+  <!-- ===== DIAGNOSIS ALGORITHM ===== -->
+  <div class="algo-section">
+    <h3>Diagnostischer Algorithmus <span>nach C. Scheurich / Akademie für Infektionsmedizin</span></h3>
+    <div class="algo-diagram">
+      <div class="algo-row">
+        <div class="algo-box blue">Klinik</div>
+        <div style="display:flex;align-items:center;gap:8px;flex:1;max-width:640px;">
+          <div class="algo-box wide">Allgemein­symptome</div>
+          <div class="algo-plus">+</div>
+          <div class="algo-box wide">Organ­spezifische Symptome</div>
+          <div class="algo-plus">+</div>
+          <div class="algo-box wide">Zeichen der Organ­dysfunktion</div>
+        </div>
+      </div>
+      <div class="algo-arrow">↓</div>
+      <div class="algo-row" style="max-width:580px;">
+        <div class="algo-box wide" style="flex:2">Verdacht auf Infektion</div>
+        <div class="algo-plus">+</div>
+        <div class="algo-box narrow">Verdacht auf Organ­dysfunktion</div>
+      </div>
+      <div class="algo-arrow">↓</div>
+      <div class="algo-funnel">Verdacht auf SEPSIS</div>
+      <div class="algo-arrow">↓</div>
+      <div class="algo-row" style="gap:16px;max-width:580px;">
+        <div class="algo-box blue" style="min-width:80px;">Screening</div>
+        <div class="algo-screening-row">
+          <div class="algo-screen-item">
+            <div class="algo-screen-box">qSOFA</div>
+            <div class="algo-screen-arrow">↓</div>
+            <div class="algo-screen-threshold">≥ 2 Punkte</div>
+          </div>
+          <div class="algo-screen-item">
+            <div class="algo-screen-box">NEWS2</div>
+            <div class="algo-screen-arrow">↓</div>
+            <div class="algo-screen-threshold">≥ 5 Punkte</div>
+          </div>
+        </div>
+      </div>
+      <div class="algo-arrow">↓</div>
+      <div class="algo-funnel result">Arbeitsdiagnose SEPSIS</div>
+    </div>
+
+    <div class="organ-ref">
+      <h4>Klinische Zeichen einer Sepsis – Organdysfunktion (Übersicht)</h4>
+      <div class="organ-grid">
+        <div class="organ-item">
+          <div class="organ-name">🧠 ZNS / Bewusstsein</div>
+          <div class="organ-desc">Neu aufgetretene Bewusstseinsveränderung <em>qualitativ</em> (Delir, Verwirrtheit) oder <em>quantitativ</em> (GCS &lt;15)</div>
+        </div>
+        <div class="organ-item">
+          <div class="organ-name">🫁 Lunge / Atmung</div>
+          <div class="organ-desc">Tachypnoe (AF ≥ 22/min) · Respiratorische Insuffizienz: pO₂/FiO₂ &lt;400 mmHg ≈ pO₂ &lt;80 mmHg (Raumluft)</div>
+        </div>
+        <div class="organ-item">
+          <div class="organ-name">❤️ Herz-Kreislauf</div>
+          <div class="organ-desc">Tachykardie (HF &gt;90/min) · Hypotonie (syst. RR ≤ 100 mmHg)</div>
+        </div>
+        <div class="organ-item">
+          <div class="organ-name">🫘 Niere</div>
+          <div class="organ-desc">Oligurie &lt;0,5 ml/kg/h für ≥2h · Kreatinin &gt;2-facher Anstieg ggü. Vorwert</div>
+        </div>
+        <div class="organ-item">
+          <div class="organ-name">🖐 Perfusion / Haut</div>
+          <div class="organ-desc">Rekapillarisierungszeit &gt;2–3 s · Hautmarmorierung</div>
+        </div>
+        <div class="organ-item">
+          <div class="organ-name">🌡 Temperatur</div>
+          <div class="organ-desc">Fieber oder Hypothermie</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scores-grid">
+
+    <!-- ===== SIRS ===== -->
+    <div class="score-card" id="card-sirs">
+      <div class="score-card-header">
+        <div class="score-num-badge">S</div>
+        <h2>SIRS-Kriterien
+          <small>Systemic Inflammatory Response Syndrome</small>
+        </h2>
+      </div>
+      <div class="score-body">
+
+        <div class="sirs-info">
+          Mindestens <strong>2 von 4</strong> Kriterien positiv = SIRS positiv.
+          Zusammen mit klinischem Infektionsverdacht → Sepsishinweis.
+        </div>
+
+        <div class="sirs-criterion">
+          <input type="checkbox" id="sirs-temp" onchange="calcSIRS()">
+          <label for="sirs-temp">
+            <strong>Temperatur</strong> &lt;36°C oder &gt;38°C
+          </label>
+        </div>
+        <div class="sirs-criterion">
+          <input type="checkbox" id="sirs-hr" onchange="calcSIRS()">
+          <label for="sirs-hr">
+            <strong>Herzfrequenz</strong> &gt;90/min
+          </label>
+        </div>
+        <div class="sirs-criterion">
+          <input type="checkbox" id="sirs-rr" onchange="calcSIRS()">
+          <label for="sirs-rr">
+            <strong>Atemfrequenz</strong> &gt;20/min oder PaCO₂ &lt;32 mmHg
+          </label>
+        </div>
+        <div class="sirs-criterion">
+          <input type="checkbox" id="sirs-wbc" onchange="calcSIRS()">
+          <label for="sirs-wbc">
+            <strong>Leukozyten</strong> &lt;4.000/µl oder &gt;12.000/µl
+            oder &gt;10% stabkernige Granulozyten
+          </label>
+        </div>
+
+        <div class="result-box" id="result-sirs">
+          <div class="result-header">
+            <div class="result-score-label">Kriterien erfüllt</div>
+            <div class="result-score-value" id="sirs-score-val">0 / 4</div>
+          </div>
+          <div class="result-risk" id="sirs-risk">–</div>
+          <div class="result-action" id="sirs-action">Kriterien oben auswählen</div>
+        </div>
+        <button class="btn-reset" onclick="resetSIRS()">↺ Zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- ===== NEWS2 ===== -->
+    <div class="score-card" id="card-news2">
+      <div class="score-card-header">
+        <div class="score-num-badge">N</div>
+        <h2>NEWS2-Score
+          <small>National Early Warning Score 2</small>
+        </h2>
+      </div>
+      <div class="score-body">
+
+        <!-- Atemfrequenz -->
+        <div class="param-group">
+          <div class="param-label">Atemfrequenz <span class="unit">/min</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="n-rr" onclick="selectOption(this,'n-rr')">≤8<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="1" data-param="n-rr" onclick="selectOption(this,'n-rr')">9–11<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="n-rr" onclick="selectOption(this,'n-rr')">12–20<span class="pts">0</span></button>
+            <button class="btn-option" data-score="2" data-param="n-rr" onclick="selectOption(this,'n-rr')">21–24<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="3" data-param="n-rr" onclick="selectOption(this,'n-rr')">≥25<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <!-- SpO2 -->
+        <div class="param-group">
+          <div class="param-label">SpO₂ – Skala 1 <span class="unit">%</span>
+            <span class="info-tip" data-tip="Skala 1 für Standardpatienten. Skala 2 nur bei gesicherter hyperkapnischer Insuffizienz (COPD).">i</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="n-spo2" onclick="selectOption(this,'n-spo2')">≤91%<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="2" data-param="n-spo2" onclick="selectOption(this,'n-spo2')">92–93%<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="1" data-param="n-spo2" onclick="selectOption(this,'n-spo2')">94–95%<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="n-spo2" onclick="selectOption(this,'n-spo2')">≥96%<span class="pts">0</span></button>
+          </div>
+        </div>
+
+        <!-- O2 -->
+        <div class="param-group">
+          <div class="param-label">Sauerstoffgabe aktuell</div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="2" data-param="n-o2" onclick="selectOption(this,'n-o2')">Ja (O₂)<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="0" data-param="n-o2" onclick="selectOption(this,'n-o2')">Nein<span class="pts">0</span></button>
+          </div>
+        </div>
+
+        <!-- Blutdruck -->
+        <div class="param-group">
+          <div class="param-label">Systolischer Blutdruck <span class="unit">mmHg</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="n-bp" onclick="selectOption(this,'n-bp')">≤90<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="2" data-param="n-bp" onclick="selectOption(this,'n-bp')">91–100<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="1" data-param="n-bp" onclick="selectOption(this,'n-bp')">101–110<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="n-bp" onclick="selectOption(this,'n-bp')">111–219<span class="pts">0</span></button>
+            <button class="btn-option" data-score="3" data-param="n-bp" onclick="selectOption(this,'n-bp')">≥220<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <!-- Puls -->
+        <div class="param-group">
+          <div class="param-label">Puls / Herzfrequenz <span class="unit">/min</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="n-hr" onclick="selectOption(this,'n-hr')">≤40<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="1" data-param="n-hr" onclick="selectOption(this,'n-hr')">41–50<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="n-hr" onclick="selectOption(this,'n-hr')">51–90<span class="pts">0</span></button>
+            <button class="btn-option" data-score="1" data-param="n-hr" onclick="selectOption(this,'n-hr')">91–110<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="2" data-param="n-hr" onclick="selectOption(this,'n-hr')">111–130<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="3" data-param="n-hr" onclick="selectOption(this,'n-hr')">≥131<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <!-- Bewusstsein -->
+        <div class="param-group">
+          <div class="param-label">Bewusstsein ACVPU
+            <span class="info-tip" data-tip="A=Alert (wach), C=neue Confusion (neu aufgetretene Verwirrtheit/Delir), V=Voice (nur auf Ansprache), P=Pain (nur auf Schmerz), U=Unresponsive">i</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="0" data-param="n-avpu" onclick="selectOption(this,'n-avpu')">A – Wach<span class="pts">0</span></button>
+            <button class="btn-option" data-score="3" data-param="n-avpu" onclick="selectOption(this,'n-avpu')">C – Verwirrt*<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="3" data-param="n-avpu" onclick="selectOption(this,'n-avpu')">V – Ansprache<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="3" data-param="n-avpu" onclick="selectOption(this,'n-avpu')">P – Schmerz<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="3" data-param="n-avpu" onclick="selectOption(this,'n-avpu')">U – Reaktionslos<span class="pts">+3</span></button>
+          </div>
+          <div class="redflag-note" id="news2-redflag">⚑ Red Flag: Neue Verwirrtheit = sofortige ärztliche Beurteilung</div>
+        </div>
+
+        <!-- Temperatur -->
+        <div class="param-group">
+          <div class="param-label">Temperatur <span class="unit">°C</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="n-temp" onclick="selectOption(this,'n-temp')">≤35,0<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="1" data-param="n-temp" onclick="selectOption(this,'n-temp')">35,1–36,0<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="n-temp" onclick="selectOption(this,'n-temp')">36,1–38,0<span class="pts">0</span></button>
+            <button class="btn-option" data-score="1" data-param="n-temp" onclick="selectOption(this,'n-temp')">38,1–39,0<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="2" data-param="n-temp" onclick="selectOption(this,'n-temp')">≥39,1<span class="pts">+2</span></button>
+          </div>
+        </div>
+
+        <div class="result-box" id="result-news2">
+          <div class="result-header">
+            <div class="result-score-label">Gesamtpunkte</div>
+            <div class="result-score-value" id="news2-score-val">—</div>
+          </div>
+          <div class="result-progress"><div class="result-progress-fill" id="news2-progress"></div></div>
+          <div class="result-risk" id="news2-risk" style="margin-top:8px;">–</div>
+          <div class="result-action" id="news2-action">Parameter oben auswählen</div>
+        </div>
+        <button class="btn-reset" onclick="resetNews2()">↺ Zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- ===== MEWS ===== -->
+    <div class="score-card" id="card-mews">
+      <div class="score-card-header">
+        <div class="score-num-badge">M</div>
+        <h2>MEWS-Score
+          <small>Modified Early Warning Score</small>
+        </h2>
+      </div>
+      <div class="score-body">
+
+        <!-- Atemfrequenz -->
+        <div class="param-group">
+          <div class="param-label">Atemfrequenz <span class="unit">/min</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="2" data-param="m-rr" onclick="selectOption(this,'m-rr')">≤8<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="1" data-param="m-rr" onclick="selectOption(this,'m-rr')">9–14<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="m-rr" onclick="selectOption(this,'m-rr')">15–20<span class="pts">0</span></button>
+            <button class="btn-option" data-score="2" data-param="m-rr" onclick="selectOption(this,'m-rr')">21–29<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="3" data-param="m-rr" onclick="selectOption(this,'m-rr')">≥30<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <!-- Herzfrequenz -->
+        <div class="param-group">
+          <div class="param-label">Herzfrequenz <span class="unit">/min</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="2" data-param="m-hr" onclick="selectOption(this,'m-hr')">≤40<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="1" data-param="m-hr" onclick="selectOption(this,'m-hr')">41–50<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="m-hr" onclick="selectOption(this,'m-hr')">51–100<span class="pts">0</span></button>
+            <button class="btn-option" data-score="1" data-param="m-hr" onclick="selectOption(this,'m-hr')">101–110<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="2" data-param="m-hr" onclick="selectOption(this,'m-hr')">111–129<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="3" data-param="m-hr" onclick="selectOption(this,'m-hr')">≥130<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <!-- Systolischer BD -->
+        <div class="param-group">
+          <div class="param-label">Systolischer Blutdruck <span class="unit">mmHg</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="3" data-param="m-bp" onclick="selectOption(this,'m-bp')">≤70<span class="pts">+3</span></button>
+            <button class="btn-option" data-score="2" data-param="m-bp" onclick="selectOption(this,'m-bp')">71–80<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="1" data-param="m-bp" onclick="selectOption(this,'m-bp')">81–100<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="0" data-param="m-bp" onclick="selectOption(this,'m-bp')">101–199<span class="pts">0</span></button>
+            <button class="btn-option" data-score="2" data-param="m-bp" onclick="selectOption(this,'m-bp')">≥200<span class="pts">+2</span></button>
+          </div>
+        </div>
+
+        <!-- Temperatur -->
+        <div class="param-group">
+          <div class="param-label">Temperatur <span class="unit">°C</span></div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="2" data-param="m-temp" onclick="selectOption(this,'m-temp')">≤35,0<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="0" data-param="m-temp" onclick="selectOption(this,'m-temp')">35,1–38,4<span class="pts">0</span></button>
+            <button class="btn-option" data-score="2" data-param="m-temp" onclick="selectOption(this,'m-temp')">≥38,5<span class="pts">+2</span></button>
+          </div>
+        </div>
+
+        <!-- Bewusstsein -->
+        <div class="param-group">
+          <div class="param-label">Bewusstsein AVPU
+            <span class="info-tip" data-tip="A=Alert (wach), V=reagiert auf Ansprache, P=reagiert auf Schmerzreiz, U=keine Reaktion">i</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-option" data-score="0" data-param="m-avpu" onclick="selectOption(this,'m-avpu')">A – Wach<span class="pts">0</span></button>
+            <button class="btn-option" data-score="1" data-param="m-avpu" onclick="selectOption(this,'m-avpu')">V – Ansprache<span class="pts">+1</span></button>
+            <button class="btn-option" data-score="2" data-param="m-avpu" onclick="selectOption(this,'m-avpu')">P – Schmerz<span class="pts">+2</span></button>
+            <button class="btn-option" data-score="3" data-param="m-avpu" onclick="selectOption(this,'m-avpu')">U – Reaktionslos<span class="pts">+3</span></button>
+          </div>
+        </div>
+
+        <div class="result-box" id="result-mews">
+          <div class="result-header">
+            <div class="result-score-label">Gesamtpunkte</div>
+            <div class="result-score-value" id="mews-score-val">—</div>
+          </div>
+          <div class="result-progress"><div class="result-progress-fill" id="mews-progress"></div></div>
+          <div class="result-risk" id="mews-risk" style="margin-top:8px;">–</div>
+          <div class="result-action" id="mews-action">Parameter oben auswählen</div>
+        </div>
+        <button class="btn-reset" onclick="resetMews()">↺ Zurücksetzen</button>
+      </div>
+    </div>
+
+  </div><!-- /scores-grid -->
+</div><!-- /container -->
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-disclaimer">
+      <strong>⚠ Klinischer Hinweis:</strong> Dieser Rechner dient ausschließlich zur Unterstützung und ersetzt nicht das klinische Urteil.
+      Ein niedriger Score schließt eine Sepsis nicht aus. Laut S3-Leitlinie 2025 (DSG/DGAI) und SSC-Leitlinie 2026 wird der
+      alleinige Einsatz des qSOFA nicht empfohlen. Immer in Kombination mit klinischer Beurteilung anwenden.
+    </div>
+    <div class="footer-ref">
+      Quellen: DSG/DGAI S3-Leitlinie Sepsis 2025<br>
+      Surviving Sepsis Campaign 2026 · Crit Care Med 54(4):725–812<br>
+      NEWS2 nach RCP London (2017) · MEWS nach Subbe et al.
+    </div>
+  </div>
+  <div class="signature-bar">
+    <strong>Alp Utku Iyidilli</strong> · 2026 · Bad Segeberg
+  </div>
+</footer>
+
+<script>
+  // ---- STATE ----
+  const news2Params = ['n-rr','n-spo2','n-o2','n-bp','n-hr','n-avpu','n-temp'];
+  const mewsParams  = ['m-rr','m-hr','m-bp','m-temp','m-avpu'];
+  const scores = {};
+
+  // ---- COMMON ----
+  function selectOption(btn, param) {
+    document.querySelectorAll(`.btn-option[data-param="${param}"]`)
+      .forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    scores[param] = parseInt(btn.dataset.score);
+    if (news2Params.includes(param)) calcNews2();
+    if (mewsParams.includes(param))  calcMews();
+  }
+
+  function sumParams(params) {
+    return params.reduce((acc, p) => acc + (scores[p] !== undefined ? scores[p] : null), null);
+  }
+
+  function hasAll(params) {
+    return params.every(p => scores[p] !== undefined);
+  }
+
+  function countFilled(params) {
+    return params.filter(p => scores[p] !== undefined).length;
+  }
+
+  // ---- SIRS ----
+  function calcSIRS() {
+    const checks = ['sirs-temp','sirs-hr','sirs-rr','sirs-wbc'];
+    let count = checks.filter(id => document.getElementById(id).checked).length;
+    const box = document.getElementById('result-sirs');
+    const val = document.getElementById('sirs-score-val');
+    const risk = document.getElementById('sirs-risk');
+    const action = document.getElementById('sirs-action');
+    val.textContent = count + ' / 4';
+    box.className = 'result-box';
+    if (count === 0) {
+      risk.textContent = '–';
+      action.textContent = 'Kriterien oben auswählen';
+    } else if (count === 1) {
+      risk.textContent = 'SIRS negativ';
+      action.textContent = 'Weniger als 2 Kriterien erfüllt – kein SIRS-Befund.';
+      box.classList.add('low');
+    } else if (count === 2 || count === 3) {
+      risk.textContent = 'SIRS positiv – Sepsishinweis';
+      action.textContent = 'Bei klinischem Infektionsverdacht: Sepsisabklärung einleiten. Blutkultur, Laktat, weitere Scores.';
+      box.classList.add('moderate');
+    } else {
+      risk.textContent = 'SIRS positiv – dringlicher Sepsishinweis';
+      action.textContent = 'Alle 4 Kriterien erfüllt. Sofortige Sepsisabklärung und -behandlung.';
+      box.classList.add('high');
+    }
+  }
+
+  function resetSIRS() {
+    ['sirs-temp','sirs-hr','sirs-rr','sirs-wbc'].forEach(id => {
+      document.getElementById(id).checked = false;
+    });
+    calcSIRS();
+  }
+
+  // ---- NEWS2 ----
+  function calcNews2() {
+    const filled = countFilled(news2Params);
+    const box = document.getElementById('result-news2');
+    const val = document.getElementById('news2-score-val');
+    const risk = document.getElementById('news2-risk');
+    const action = document.getElementById('news2-action');
+    const prog = document.getElementById('news2-progress');
+    const redflag = document.getElementById('news2-redflag');
+
+    // red flag: new confusion
+    const avpuBtn = document.querySelector('.btn-option[data-param="n-avpu"].selected');
+    const isConfusion = avpuBtn && avpuBtn.textContent.includes('Verwirrt');
+    redflag.className = 'redflag-note' + (isConfusion ? ' visible' : '');
+
+    if (filled === 0) {
+      val.textContent = '—';
+      risk.textContent = '–';
+      action.textContent = 'Parameter oben auswählen';
+      prog.style.width = '0%';
+      box.className = 'result-box';
+      return;
+    }
+
+    const total = news2Params.reduce((acc, p) => acc + (scores[p] || 0), 0);
+    const max = 20;
+    val.textContent = total;
+    prog.style.width = Math.min(100, (total / max) * 100) + '%';
+
+    box.className = 'result-box';
+    if (total <= 4 && !isConfusion) {
+      box.classList.add('low');
+      risk.textContent = 'Niedriges Risiko';
+      action.textContent = 'Routinekontrollen nach SOP. Monitoring mind. alle 4–12 h je nach Punktzahl.';
+    } else if (total <= 6 || isConfusion) {
+      box.classList.add('moderate');
+      risk.textContent = total <= 4 ? '⚑ Red Flag – Moderates Risiko' : 'Moderates Risiko';
+      action.textContent = 'Unverzügliche ärztliche Beurteilung. Engmaschige Überwachung. Eskalation erwägen.';
+    } else {
+      box.classList.add('high');
+      risk.textContent = 'Hohes Risiko';
+      action.textContent = 'Sofortige klinische Beurteilung. Notfallteam informieren. IMC/ICU-Aufnahme erwägen. Monitoring alle 30 min.';
+    }
+  }
+
+  function resetNews2() {
+    news2Params.forEach(p => { delete scores[p]; });
+    document.querySelectorAll('[data-param^="n-"]').forEach(b => b.classList.remove('selected'));
+    document.getElementById('news2-redflag').className = 'redflag-note';
+    document.getElementById('result-news2').className = 'result-box';
+    document.getElementById('news2-score-val').textContent = '—';
+    document.getElementById('news2-risk').textContent = '–';
+    document.getElementById('news2-action').textContent = 'Parameter oben auswählen';
+    document.getElementById('news2-progress').style.width = '0%';
+  }
+
+  // ---- MEWS ----
+  function calcMews() {
+    const filled = countFilled(mewsParams);
+    const box = document.getElementById('result-mews');
+    const val = document.getElementById('mews-score-val');
+    const risk = document.getElementById('mews-risk');
+    const action = document.getElementById('mews-action');
+    const prog = document.getElementById('mews-progress');
+
+    if (filled === 0) {
+      val.textContent = '—';
+      risk.textContent = '–';
+      action.textContent = 'Parameter oben auswählen';
+      prog.style.width = '0%';
+      box.className = 'result-box';
+      return;
+    }
+
+    const total = mewsParams.reduce((acc, p) => acc + (scores[p] || 0), 0);
+    const max = 14;
+    val.textContent = total;
+    prog.style.width = Math.min(100, (total / max) * 100) + '%';
+
+    box.className = 'result-box';
+    if (total <= 2) {
+      box.classList.add('low');
+      risk.textContent = 'Niedriges Risiko';
+      action.textContent = 'Regelmäßige Routineüberwachung. Verlaufskontrolle nach klinischem Ermessen.';
+    } else if (total <= 4) {
+      box.classList.add('low');
+      risk.textContent = 'Leicht erhöhtes Risiko';
+      action.textContent = 'Engmaschigere Überwachung. Ärztliche Information empfohlen.';
+    } else if (total <= 8) {
+      box.classList.add('moderate');
+      risk.textContent = 'Moderates bis hohes Risiko';
+      action.textContent = 'MEWS ≥ 5: Stationäre Aufnahme in der Regel erforderlich. Unverzügliche ärztliche Beurteilung.';
+    } else {
+      box.classList.add('high');
+      risk.textContent = 'Sehr hohes Risiko';
+      action.textContent = 'MEWS ≥ 9: Signifikant erhöhte Mortalität. Sofortige intensivmedizinische Beurteilung und ggf. ICU-Aufnahme.';
+    }
+  }
+
+  function resetMews() {
+    mewsParams.forEach(p => { delete scores[p]; });
+    document.querySelectorAll('[data-param^="m-"]').forEach(b => b.classList.remove('selected'));
+    document.getElementById('result-mews').className = 'result-box';
+    document.getElementById('mews-score-val').textContent = '—';
+    document.getElementById('mews-risk').textContent = '–';
+    document.getElementById('mews-action').textContent = 'Parameter oben auswählen';
+    document.getElementById('mews-progress').style.width = '0%';
+  }
+</script>
+</body>
+</html>
